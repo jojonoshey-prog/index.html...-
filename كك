@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إلى حبيبتي مرمورة ❤️</title>
+    
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@900&family=Pacifico&family=Amiri:wght@700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --gold: #ffb703;
+            --deep-red: #800f2f;
+            --bright-red: #ff4d6d;
+        }
+
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            overflow: hidden; background: #000;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        /* خلفية سينمائية */
+        .bg-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle, #4a0010 0%, #000 100%);
+            z-index: -1;
+        }
+
+        /* العداد العملاق */
+        #countdown-wrap {
+            height: 100vh; display: flex; justify-content: center; align-items: center;
+        }
+        #num {
+            font-size: 30vw; /* حجم هائل */
+            font-family: 'Pacifico';
+            color: white;
+            text-shadow: 0 0 50px var(--bright-red);
+        }
+
+        /* المحتوى الرئيسي */
+        #main {
+            display: none; height: 100vh; text-align: center;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            opacity: 0; transition: 1.5s;
+        }
+
+        /* اسم مرمورة يملأ الشاشة */
+        .huge-title {
+            font-size: 15vw; /* حجم يملأ العرض */
+            font-family: 'Pacifico', cursive;
+            color: white;
+            text-shadow: 0 0 30px var(--bright-red), 0 0 60px var(--bright-red);
+            margin: 0;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        /* الإطار الرومانسي للرسائل */
+        #msgOverlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            display: none; justify-content: center; align-items: center;
+            z-index: 2000;
+        }
+
+        .romantic-frame {
+            position: relative;
+            width: 90%;
+            height: 80%;
+            border: 8px double var(--gold); /* إطار ذهبي مزدوج */
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: rgba(128, 15, 47, 0.2);
+            box-shadow: inset 0 0 100px #000, 0 0 50px var(--gold);
+            border-radius: 15px;
+        }
+
+        /* زوايا الإطار المزخرفة */
+        .romantic-frame::before, .romantic-frame::after {
+            content: "✿";
+            position: absolute;
+            font-size: 50px;
+            color: var(--gold);
+        }
+        .romantic-frame::before { top: 10px; right: 10px; }
+        .romantic-frame::after { bottom: 10px; left: 10px; }
+
+        /* نص الرسالة العملاق */
+        #text {
+            font-size: 7vw; /* نص ضخم جداً */
+            color: #fff;
+            text-align: center;
+            font-family: 'Amiri', serif;
+            line-height: 1.4;
+            text-shadow: 2px 2px 10px #000;
+            padding: 0 40px;
+        }
+
+        .tap-hint {
+            position: absolute; bottom: 30px;
+            font-size: 20px; color: var(--gold);
+            animation: blink 1.5s infinite;
+        }
+
+        @keyframes blink { 50% { opacity: 0; } }
+
+        /* زر البدء */
+        .start-btn {
+            font-size: 4vw;
+            padding: 20px 60px;
+            background: white;
+            color: var(--deep-red);
+            border-radius: 100px;
+            border: none;
+            cursor: pointer;
+            font-weight: 900;
+            margin-top: 50px;
+            box-shadow: 0 0 30px white;
+        }
+    </style>
+</head>
+<body>
+
+<div class="bg-overlay"></div>
+<audio id="music" loop>
+    <source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_115b9bce6c.mp3?filename=romantic-ambient-piano-110624.mp3">
+</audio>
+
+<div id="countdown-wrap">
+    <div id="num">5</div>
+</div>
+
+<div id="main" style="display:none;">
+    <h1 class="huge-title">مرمورة ❤️</h1>
+    <button class="start-btn" onclick="startLetter()">إفتحي قلبي 💌</button>
+</div>
+
+<div id="msgOverlay" onclick="nextMsg()">
+    <div class="romantic-frame">
+        <div id="text"></div>
+        <div class="tap-hint">إضغطي هنا للمزيد ✨</div>
+    </div>
+</div>
+
+<script>
+    // 1. العداد
+    let count = 5;
+    let timer = setInterval(() => {
+        count--;
+        document.getElementById("num").innerText = count;
+        if(count <= 0) {
+            clearInterval(timer);
+            showMain();
+        }
+    }, 1000);
+
+    function showMain() {
+        document.getElementById("countdown-wrap").style.display = "none";
+        const main = document.getElementById("main");
+        main.style.display = "flex";
+        setTimeout(() => main.style.opacity = "1", 100);
+        document.getElementById("music").play();
+        startFloatingHearts();
+    }
+
+    // 2. قلوب طائرة في كل مكان
+    function startFloatingHearts() {
+        setInterval(() => {
+            const heart = document.createElement("div");
+            heart.innerHTML = "❤️";
+            heart.style.position = "fixed";
+            heart.style.left = Math.random() * 100 + "vw";
+            heart.style.bottom = "-10vh";
+            heart.style.fontSize = (Math.random() * 50 + 20) + "px";
+            heart.style.transition = "transform 5s linear, opacity 5s";
+            heart.style.opacity = "0.8";
+            document.body.appendChild(heart);
+
+            setTimeout(() => {
+                heart.style.transform = `translateY(-110vh) rotate(${Math.random() * 360}deg)`;
+                heart.style.opacity = "0";
+            }, 100);
+
+            setTimeout(() => heart.remove(), 6000);
+        }, 150);
+    }
+
+    // 3. نظام الرسائل
+    const messages = [
+        "مرمورة ❤️.. أنتي مش بس حبيبتي",
+        "أنتي بنوتي اللي
